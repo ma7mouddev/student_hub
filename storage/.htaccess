@@ -1,0 +1,2 @@
+# Defence in depth: runtime logs and cache are not public.
+Require all denied

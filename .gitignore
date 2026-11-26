@@ -1,0 +1,34 @@
+# Local configuration and secrets
+/config/local.php
+/config/local.php.backup-*
+
+# Runtime data
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+/storage/cache/*
+!/storage/cache/.gitkeep
+
+# Planning archives and third-party skill libraries (kept local only)
+/Student_Learning_Hub_DeepSeek_Handoff/
+/Skills/
+/OpenCode_48_Hour_Student_Learning_Hub_Execution_Prompt.md
+/OpenCode_DeepSeek_Flash_Academy_Locked_Student_Learning_Hub_Prompt.md
+
+# Local agent state
+/.memory/
+/.opencode/
+
+# Environment files, archives and logs
+.env
+*.log
+*.zip
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store

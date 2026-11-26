@@ -1,0 +1,2 @@
+# Defence in depth: SQL files are not public.
+Require all denied
