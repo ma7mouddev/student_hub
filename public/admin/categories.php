@@ -9,7 +9,7 @@ use App\Features\AcademyCore\Categories\CategoryRepository;
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-$admin = Auth::requireAdmin();
+$admin = Auth::requireAdmin('super_admin');
 $categories = new CategoryRepository(Connection::get());
 
 View::render('Features.AcademyCore.Categories.Views.index', [

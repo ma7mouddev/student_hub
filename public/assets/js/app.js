@@ -4,6 +4,7 @@
     var root = document.documentElement;
     root.classList.add("js");
 
+
     // Move focus to the server-rendered error summary so keyboard and
     // screen-reader users hear the validation result immediately.
     var summary = document.querySelector(".form-error-summary");

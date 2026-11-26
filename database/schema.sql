@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS admins (
     name VARCHAR(120) NOT NULL,
     email VARCHAR(190) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role ENUM('super_admin') NOT NULL DEFAULT 'super_admin',
+    role ENUM('super_admin', 'teacher') NOT NULL DEFAULT 'super_admin',
     status ENUM('active', 'disabled') NOT NULL DEFAULT 'active',
     must_change_password TINYINT(1) NOT NULL DEFAULT 1,
     last_login_at DATETIME NULL,
@@ -26,6 +26,31 @@ CREATE TABLE IF NOT EXISTS admins (
     PRIMARY KEY (id),
     UNIQUE KEY uq_admins_email (email),
     CONSTRAINT chk_admins_must_change CHECK (must_change_password IN (0, 1))
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_0900_ai_ci;
+
+-- Kept idempotent for installations created before teacher invitations.
+ALTER TABLE admins MODIFY role ENUM('super_admin', 'teacher') NOT NULL DEFAULT 'super_admin';
+
+CREATE TABLE IF NOT EXISTS teacher_invitations (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    email VARCHAR(190) NOT NULL,
+    subject VARCHAR(120) NOT NULL,
+    grade_label VARCHAR(120) NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    accepted_at DATETIME NULL,
+    created_by BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_teacher_invites_token (token_hash),
+    KEY idx_teacher_invites_email (email),
+    KEY idx_teacher_invites_expiry (expires_at),
+    CONSTRAINT fk_teacher_invites_creator
+        FOREIGN KEY (created_by) REFERENCES admins (id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
@@ -61,6 +86,7 @@ CREATE TABLE IF NOT EXISTS posts (
     body_ar MEDIUMTEXT NOT NULL,
     body_en MEDIUMTEXT NOT NULL,
     cover_key VARCHAR(40) NOT NULL DEFAULT 'books',
+    cover_image VARCHAR(2048) NULL,
     reading_minutes TINYINT UNSIGNED NOT NULL DEFAULT 5,
     status ENUM('published', 'draft') NOT NULL DEFAULT 'draft',
     is_featured TINYINT(1) NOT NULL DEFAULT 0,
@@ -85,6 +111,19 @@ CREATE TABLE IF NOT EXISTS posts (
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;
+
+SET @has_post_cover_image := (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'posts' AND COLUMN_NAME = 'cover_image'
+);
+SET @add_post_cover_image := IF(
+    @has_post_cover_image = 0,
+    'ALTER TABLE posts ADD COLUMN cover_image VARCHAR(2048) NULL AFTER cover_key',
+    'SELECT 1'
+);
+PREPARE post_cover_image_statement FROM @add_post_cover_image;
+EXECUTE post_cover_image_statement;
+DEALLOCATE PREPARE post_cover_image_statement;
 
 CREATE TABLE IF NOT EXISTS activity_logs (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

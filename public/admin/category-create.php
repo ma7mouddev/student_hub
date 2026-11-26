@@ -12,7 +12,7 @@ use App\Features\AcademyCore\Categories\CategoryValidator;
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-$admin = Auth::requireAdmin();
+$admin = Auth::requireAdmin('super_admin');
 $pdo = Connection::get();
 $repository = new CategoryRepository($pdo);
 

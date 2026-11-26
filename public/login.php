@@ -38,7 +38,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         if ($result === 'ok') {
             Flash::add('success', t('auth.logged_in'));
-            redirect('admin/index.php', 303);
+            redirect(Auth::isSuperAdmin() ? 'admin/index.php' : '', 303);
         }
 
         $errors['form'] = $result === 'throttled' ? t('auth.throttled') : t('auth.invalid');

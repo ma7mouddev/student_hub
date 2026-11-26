@@ -14,11 +14,11 @@ USE student_learning_hub;
 INSERT INTO admins (name, email, password_hash, role, status, must_change_password)
 VALUES (
     'SLH Administrator',
-    'admin@slh.local',
-    '$argon2id$v=19$m=65536,t=4,p=1$VzhJeVoydlY3SE9IWVM0TA$yYRuxJHh/n1a7YaePdqi3V5ky1OXjFzctF4hjlUG/y4',
+    'admin@studenthub.com',
+    '$argon2id$v=19$m=65536,t=4,p=1$Z3dORE44clNYV09sRU9Kag$6tks5fNasd6tupQVEZ74N7+PDXmv8uR8ZQhy/K04PBQ',
     'super_admin',
     'active',
-    1
+    0
 )
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),

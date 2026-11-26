@@ -11,7 +11,7 @@ use App\Features\AcademyCore\Posts\PostRepository;
 
 require dirname(__DIR__, 2) . '/app/bootstrap.php';
 
-$admin = Auth::requireAdmin();
+$admin = Auth::requireAdmin('super_admin');
 $pdo = Connection::get();
 
 $posts = new PostRepository($pdo);

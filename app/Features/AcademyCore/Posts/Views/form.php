@@ -47,7 +47,7 @@ $hasCategories = $categories !== [];
     <?php require APP_ROOT . '/app/Shared/Components/form-errors.php'; ?>
 <?php endif; ?>
 
-<form method="post" action="<?= e($action) ?>" class="admin-form" novalidate>
+<form method="post" action="<?= e($action) ?>" class="admin-form" enctype="multipart/form-data" novalidate>
     <?= csrf_field() ?>
 
     <div class="editor-grid">
@@ -226,6 +226,24 @@ $hasCategories = $categories !== [];
                 </div>
                 <?php if (isset($errors['cover_key'])): ?>
                     <p class="field-error"><?= e($errors['cover_key']) ?></p>
+                <?php endif; ?>
+
+                <hr>
+                <div class="form-field">
+                    <label for="cover_image_url"><?= e(t('media.url_label')) ?></label>
+                    <input type="url" id="cover_image_url" name="cover_image_url" class="form-control"
+                           value="<?= e((string) ($old['cover_image_url'] ?? '')) ?>" maxlength="2048"
+                           placeholder="https://example.com/image.jpg" inputmode="url">
+                    <p class="field-help"><?= e(t('media.url_help')) ?></p>
+                </div>
+                <div class="form-field">
+                    <label for="cover_image_upload"><?= e(t('media.upload_label')) ?></label>
+                    <input type="file" id="cover_image_upload" name="cover_image_upload" class="form-control"
+                           accept="image/jpeg,image/png,image/webp">
+                    <p class="field-help"><?= e(t('media.upload_help')) ?></p>
+                </div>
+                <?php if (isset($errors['cover_image'])): ?>
+                    <p class="field-error"><?= e($errors['cover_image']) ?></p>
                 <?php endif; ?>
             </section>
         </aside>

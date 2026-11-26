@@ -18,6 +18,30 @@ final class PostRepository
     {
     }
 
+    private static ?bool $hasCoverImageColumn = null;
+
+    private function selectFields(): string
+    {
+        $coverImage = $this->hasCoverImageColumn() ? 'p.cover_image' : 'NULL AS cover_image';
+
+        return str_replace('p.reading_minutes', $coverImage . ', p.reading_minutes', self::SELECT_FIELDS);
+    }
+
+    private function hasCoverImageColumn(): bool
+    {
+        if (self::$hasCoverImageColumn !== null) {
+            return self::$hasCoverImageColumn;
+        }
+
+        $statement = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name'
+        );
+        $statement->execute(['table_name' => 'posts', 'column_name' => 'cover_image']);
+
+        return self::$hasCoverImageColumn = (int) $statement->fetchColumn() > 0;
+    }
+
     /**
      * @param array{category?: string, q?: string} $filters
      * @return list<array<string, mixed>>
@@ -25,7 +49,7 @@ final class PostRepository
     public function published(array $filters, int $limit, int $offset): array
     {
         [$where, $params] = $this->publishedConditions($filters);
-        $sql = 'SELECT ' . self::SELECT_FIELDS . '
+        $sql = 'SELECT ' . $this->selectFields() . '
                 FROM posts p INNER JOIN categories c ON c.id = p.category_id
                 WHERE ' . implode(' AND ', $where) . '
                 ORDER BY p.is_featured DESC, p.published_at DESC, p.id DESC
@@ -50,7 +74,7 @@ final class PostRepository
     public function featured(): ?array
     {
         $statement = $this->pdo->query(
-            "SELECT " . self::SELECT_FIELDS . "
+            "SELECT " . $this->selectFields() . "
              FROM posts p INNER JOIN categories c ON c.id = p.category_id
              WHERE p.status = 'published' AND p.published_at IS NOT NULL
                AND p.published_at <= UTC_TIMESTAMP() AND p.is_featured = 1 AND c.status = 'active'
@@ -60,7 +84,7 @@ final class PostRepository
 
         if (!is_array($post)) {
             $statement = $this->pdo->query(
-                "SELECT " . self::SELECT_FIELDS . "
+                "SELECT " . $this->selectFields() . "
                  FROM posts p INNER JOIN categories c ON c.id = p.category_id
                  WHERE p.status = 'published' AND p.published_at IS NOT NULL
                    AND p.published_at <= UTC_TIMESTAMP() AND c.status = 'active'
@@ -76,7 +100,7 @@ final class PostRepository
     public function latest(int $limit): array
     {
         $statement = $this->pdo->prepare(
-            "SELECT " . self::SELECT_FIELDS . "
+            "SELECT " . $this->selectFields() . "
              FROM posts p INNER JOIN categories c ON c.id = p.category_id
              WHERE p.status = 'published' AND p.published_at IS NOT NULL
                AND p.published_at <= UTC_TIMESTAMP() AND c.status = 'active'
@@ -92,7 +116,7 @@ final class PostRepository
     public function findPublishedById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            "SELECT " . self::SELECT_FIELDS . "
+            "SELECT " . $this->selectFields() . "
              FROM posts p INNER JOIN categories c ON c.id = p.category_id
              WHERE p.id = :id AND p.status = 'published' AND p.published_at IS NOT NULL
                AND p.published_at <= UTC_TIMESTAMP() AND c.status = 'active' LIMIT 1"
@@ -107,7 +131,7 @@ final class PostRepository
     public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
-            'SELECT ' . self::SELECT_FIELDS . '
+            'SELECT ' . $this->selectFields() . '
              FROM posts p INNER JOIN categories c ON c.id = p.category_id
              WHERE p.id = :id LIMIT 1'
         );
@@ -124,7 +148,7 @@ final class PostRepository
     public function adminList(array $filters, int $limit, int $offset): array
     {
         [$where, $params] = $this->adminConditions($filters);
-        $sql = 'SELECT ' . self::SELECT_FIELDS . '
+        $sql = 'SELECT ' . $this->selectFields() . '
                 FROM posts p INNER JOIN categories c ON c.id = p.category_id
                 WHERE ' . implode(' AND ', $where) . '
                 ORDER BY p.created_at DESC, p.id DESC LIMIT :limit OFFSET :offset';
@@ -149,7 +173,7 @@ final class PostRepository
     public function related(int $categoryId, int $excludeId, int $limit = 3): array
     {
         $statement = $this->pdo->prepare(
-            "SELECT " . self::SELECT_FIELDS . "
+            "SELECT " . $this->selectFields() . "
              FROM posts p INNER JOIN categories c ON c.id = p.category_id
              WHERE p.category_id = :category_id AND p.id <> :exclude_id
                AND p.status = 'published' AND p.published_at IS NOT NULL
@@ -175,15 +199,16 @@ final class PostRepository
     /** @param array<string, mixed> $data */
     public function create(array $data): int
     {
+        $hasCoverImage = $this->hasCoverImageColumn();
         $statement = $this->pdo->prepare(
             'INSERT INTO posts
                 (category_id, title_ar, title_en, slug, excerpt_ar, excerpt_en, body_ar, body_en,
-                 cover_key, reading_minutes, status, is_featured, published_at)
+                 cover_key' . ($hasCoverImage ? ', cover_image' : '') . ', reading_minutes, status, is_featured, published_at)
              VALUES
                 (:category_id, :title_ar, :title_en, :slug, :excerpt_ar, :excerpt_en, :body_ar, :body_en,
-                 :cover_key, :reading_minutes, :status, :is_featured, :published_at)'
+                 :cover_key' . ($hasCoverImage ? ', :cover_image' : '') . ', :reading_minutes, :status, :is_featured, :published_at)'
         );
-        $statement->execute([
+        $params = [
             'category_id' => $data['category_id'],
             'title_ar' => $data['title_ar'],
             'title_en' => $data['title_en'],
@@ -197,7 +222,11 @@ final class PostRepository
             'status' => $data['status'],
             'is_featured' => $data['is_featured'],
             'published_at' => $data['published_at'],
-        ]);
+        ];
+        if ($hasCoverImage) {
+            $params['cover_image'] = $data['cover_image'] !== '' ? $data['cover_image'] : null;
+        }
+        $statement->execute($params);
 
         return (int) $this->pdo->lastInsertId();
     }
@@ -205,15 +234,16 @@ final class PostRepository
     /** @param array<string, mixed> $data */
     public function update(int $id, array $data): bool
     {
+        $hasCoverImage = $this->hasCoverImageColumn();
         $statement = $this->pdo->prepare(
             'UPDATE posts SET
                 category_id = :category_id, title_ar = :title_ar, title_en = :title_en, slug = :slug,
                 excerpt_ar = :excerpt_ar, excerpt_en = :excerpt_en, body_ar = :body_ar, body_en = :body_en,
-                cover_key = :cover_key, reading_minutes = :reading_minutes, status = :status,
+                cover_key = :cover_key' . ($hasCoverImage ? ', cover_image = :cover_image' : '') . ', reading_minutes = :reading_minutes, status = :status,
                 is_featured = :is_featured, published_at = :published_at, updated_at = UTC_TIMESTAMP()
              WHERE id = :id'
         );
-        $statement->execute([
+        $params = [
             'category_id' => $data['category_id'],
             'title_ar' => $data['title_ar'],
             'title_en' => $data['title_en'],
@@ -228,7 +258,11 @@ final class PostRepository
             'is_featured' => $data['is_featured'],
             'published_at' => $data['published_at'],
             'id' => $id,
-        ]);
+        ];
+        if ($hasCoverImage) {
+            $params['cover_image'] = $data['cover_image'] !== '' ? $data['cover_image'] : null;
+        }
+        $statement->execute($params);
 
         return true;
     }
@@ -253,7 +287,7 @@ final class PostRepository
     public function recentForDashboard(int $limit): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT ' . self::SELECT_FIELDS . '
+            'SELECT ' . $this->selectFields() . '
              FROM posts p INNER JOIN categories c ON c.id = p.category_id
              ORDER BY p.created_at DESC, p.id DESC LIMIT :limit'
         );

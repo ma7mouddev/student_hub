@@ -1,5 +1,8 @@
 # Features
 
+This guide describes the current public reading experience and the
+administration workflows available in Student Learning Hub.
+
 ## Public site
 
 ### Home (`public/index.php`)
@@ -56,15 +59,13 @@
 - Successful sign-in regenerates the session ID and rotates the CSRF token.
 - Already-authenticated users are sent to the dashboard.
 
-### Forced initial-password change
+### Password management (`public/admin/password.php`)
 
-- The seeded account has `must_change_password = 1`.
-- `Auth::requireAdmin()` redirects every admin page except the password page to
-  `admin/password.php` until the password is changed.
-- The new password must be at least 12 characters, contain a letter and a
-  number, differ from the current password, and match its confirmation.
-- Updating the password clears the flag, regenerates the session and writes an
-  audit entry.
+- An authenticated administrator can change their password by providing the
+  current password and confirming the new one.
+- The new password must be at least 12 characters and contain a letter and a
+  number.
+- A successful change refreshes the session and writes an audit entry.
 
 ### Sign out (`public/logout.php`)
 
@@ -72,11 +73,25 @@
 - Records the sign-out, clears the session and cookie, and returns to the
   public site.
 
+### Teacher invitations
+
+- A `super_admin` can create an invitation with an email address, subject and
+  grade or level.
+- The activation URL contains a cryptographically random, single-use token;
+  only its SHA-256 hash is stored in the database.
+- Invitations expire after one hour. The recipient chooses a password during
+  activation and can then sign in.
+- The invitation URL is shown only when it is created. Share it directly with
+  the intended recipient and do not publish it.
+- Teacher accounts are created with the `teacher` role. Teacher-specific
+  administration screens and content permissions are not available yet;
+  existing administration routes require `super_admin`.
+
 ## Administration
 
-All admin screens require an authenticated, active administrator. Destructive
-actions additionally require the `super_admin` role. The interface never
-substitutes for these server checks.
+All current administration routes require an authenticated, active
+`super_admin`. Authorization is checked on the server; hiding a link in the
+interface is never treated as permission.
 
 ### Dashboard (`admin/index.php`)
 
@@ -98,6 +113,9 @@ substitutes for these server checks.
 - Category selected from existing categories; publishing is blocked when no
   category exists.
 - Cover selected from the licensed allowlist in `config/media.php`.
+- Optional cover image from an HTTPS URL or an uploaded JPEG, PNG or WebP
+  image. Uploads are limited to 4 MB, MIME-checked on the server and saved with
+  a random filename under `public/uploads/covers/`.
 - Reading time from 1 to 60 minutes.
 - Status `draft` or `published`; publishing sets `published_at` in UTC, while
   returning to draft clears it.
@@ -160,11 +178,16 @@ substitutes for these server checks.
 
 ## Current limits
 
-- One administrator account; no user registration, roles editor or MFA.
-- No media uploads; covers are fixed local images.
+- No public student accounts, self-registration, role editor or MFA.
+- Teacher invitations and account activation exist, but teacher-specific
+  administration permissions and screens are not implemented.
+- Uploaded cover files are served from `public/`; production deployments
+  should apply appropriate web-server upload restrictions and retention rules.
+- Remote cover images are limited to HTTPS URLs, but their availability and
+  privacy depend on the remote host.
 - No comments, newsletters or public accounts.
 - Article bodies support paragraphs, `##` subheadings and `-` lists only.
 - A post can be given a future `published_at` in the database, but the admin
   form always publishes immediately; there is no scheduling interface.
-- No automated database integration suite yet; current evidence is listed in
-  [TESTING.md](TESTING.md).
+- Database-backed workflows still require environment-specific verification;
+  current evidence is listed in [TESTING.md](TESTING.md).

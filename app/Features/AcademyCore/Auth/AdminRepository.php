@@ -57,4 +57,21 @@ final class AdminRepository
         $statement = $this->pdo->prepare('UPDATE admins SET password_hash = :hash WHERE id = :id');
         $statement->execute(['hash' => $hash, 'id' => $id]);
     }
+
+    /** @return array<string, mixed> */
+    public function createTeacher(string $email, string $passwordHash): array
+    {
+        $name = strstr($email, '@', true) ?: $email;
+        $statement = $this->pdo->prepare(
+            "INSERT INTO admins (name, email, password_hash, role, status, must_change_password)
+             VALUES (:name, :email, :password_hash, 'teacher', 'active', 0)"
+        );
+        $statement->execute([
+            'name' => $name,
+            'email' => $email,
+            'password_hash' => $passwordHash,
+        ]);
+
+        return $this->findById((int) $this->pdo->lastInsertId()) ?? throw new \RuntimeException('Teacher account was not created.');
+    }
 }

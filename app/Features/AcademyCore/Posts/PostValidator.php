@@ -33,6 +33,8 @@ final class PostValidator
             'body_ar' => Str::normalizeWhitespace((string) ($input['body_ar'] ?? '')),
             'body_en' => Str::normalizeWhitespace((string) ($input['body_en'] ?? '')),
             'cover_key' => (string) ($input['cover_key'] ?? ''),
+            'cover_image' => is_array($existing) ? (string) ($existing['cover_image'] ?? '') : '',
+            'cover_image_url' => trim((string) ($input['cover_image_url'] ?? '')),
             'reading_minutes' => trim((string) ($input['reading_minutes'] ?? '')),
             'status' => (string) ($input['status'] ?? 'draft'),
             'is_featured' => isset($input['is_featured']) && (string) $input['is_featured'] === '1' ? 1 : 0,
@@ -64,6 +66,17 @@ final class PostValidator
         if (!in_array($data['cover_key'], $coverKeys, true)) {
             $errors['cover_key'] = t('validation.choice');
             $data['cover_key'] = (string) Config::get('media.default_cover', 'books');
+        }
+
+        if ($data['cover_image_url'] !== '') {
+            $url = filter_var($data['cover_image_url'], FILTER_VALIDATE_URL);
+            if ($url === false || parse_url($data['cover_image_url'], PHP_URL_SCHEME) !== 'https') {
+                $errors['cover_image'] = t('media.url_invalid');
+            } elseif (mb_strlen($data['cover_image_url'], 'UTF-8') > 2048) {
+                $errors['cover_image'] = t('validation.max', ['max' => 2048]);
+            } else {
+                $data['cover_image'] = $data['cover_image_url'];
+            }
         }
 
         $readingMinutes = filter_var($data['reading_minutes'], FILTER_VALIDATE_INT);

@@ -15,5 +15,5 @@ return [
     'collation' => 'utf8mb4_0900_ai_ci',
     'user' => 'slh_app',
     // Real credentials live only in config/local.php (ignored by Git).
-    'password' => '',
+    'password' => 'mh20081010',
 ];

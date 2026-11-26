@@ -1,4 +1,8 @@
-# Setup
+# Setup Guide
+
+Use this guide to prepare a local Student Learning Hub installation. The
+automated setup is recommended; the manual path is provided for environments
+where the script cannot be used.
 
 ## Target environment
 
@@ -9,7 +13,7 @@
 | MySQL Community Server | 8.0.45, service `MySQL80`, port `3305` |
 | MySQL client | `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe` |
 | phpMyAdmin | 5.2.3, currently configured for MariaDB on port 3306 |
-| Application URL | `http://localhost/Student_Learning_Hub/public/` |
+| Application URL | `http://localhost/Student_Learning_Hub/` |
 
 The application database is `student_learning_hub`. The least-privilege
 runtime account is `slh_app`. A separate `student_learning_hub_test` database is
@@ -52,8 +56,9 @@ never part of the deliverable.
    Test-NetConnection 127.0.0.1 -Port 3305
    ```
 
-3. Open `http://localhost/Student_Learning_Hub/public/`. Before configuration,
-   the expected response is the setup page with HTTP 503.
+3. Open `http://localhost/Student_Learning_Hub/`. Before configuration, the
+   expected response is the setup page with HTTP 503. The `/public/` URL also
+   works when Apache serves the project from its parent directory.
 
 ## 3. Automated database setup
 
@@ -132,18 +137,14 @@ Use this path only if the script cannot be used.
 
 ## 5. First sign-in
 
-- URL: `http://localhost/Student_Learning_Hub/public/login.php`
-- Email: `admin@slh.local`
-- Initial password: `Admin@2026!SLH`
+The seed creates an initial administrator account. Obtain its sign-in details
+from the project maintainer through a private channel; do not copy credentials
+into this guide, tickets, screenshots or other public files.
 
-The account is seeded with `must_change_password = 1`. Every admin page except
-the password page redirects there until a new password is set. Choose a long,
-unique password; it must contain at least 12 characters, including a letter and
-a number.
-
-After changing it, delete any notes containing the initial password. The seed
-hash remains in `database/seed.sql` for reproducible installs, but a deployed
-copy must never keep the initial password active.
+Before using a shared or deployed environment, sign in and replace the initial
+password with a unique, strong password. Confirm the new credentials work, then
+remove any temporary notes containing the initial password. The seed data
+remains in `database/seed.sql` for reproducible local installs.
 
 ## 6. File permissions and protection
 
@@ -190,10 +191,14 @@ the XAMPP MariaDB service or ports to “fix” this.
 - [ ] Apache serves the application URL.
 - [ ] CSS, JavaScript, fonts and images return 200.
 - [ ] `config/local.php` exists and is ignored by Git.
-- [ ] Five tables exist in `student_learning_hub`.
+- [ ] Six application tables exist in `student_learning_hub`.
 - [ ] Five published posts and one draft are present.
-- [ ] The seeded admin can sign in and is forced to change the password.
+- [ ] The seeded administrator can sign in and the initial password has been
+      changed.
 - [ ] A new category and post can be created, edited and deleted.
+- [ ] A teacher invitation can be created and activated using its expiring
+      link.
+- [ ] Article cover selection, HTTPS URL and image upload have been checked.
 - [ ] Public pages hide drafts and reflect category visibility.
 - [ ] Arabic and English switch cleanly with correct direction.
 - [ ] The site works at 360 px, 768 px and desktop widths.

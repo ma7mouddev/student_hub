@@ -22,6 +22,7 @@ $navItems = [
     ['href' => 'admin/index.php', 'label' => t('admin.dashboard'), 'icon' => 'grid', 'match' => ['admin/index.php']],
     ['href' => 'admin/posts.php', 'label' => t('nav.posts'), 'icon' => 'file', 'match' => ['admin/posts.php', 'admin/post-create.php', 'admin/post-edit.php', 'admin/post-delete.php']],
     ['href' => 'admin/categories.php', 'label' => t('nav.categories'), 'icon' => 'book', 'match' => ['admin/categories.php', 'admin/category-create.php', 'admin/category-edit.php', 'admin/category-delete.php']],
+    ['href' => 'admin/teachers.php', 'label' => t('nav.teachers'), 'icon' => 'users', 'match' => ['admin/teachers.php']],
     ['href' => 'admin/password.php', 'label' => t('nav.password'), 'icon' => 'lock', 'match' => ['admin/password.php']],
 ];
 ?>

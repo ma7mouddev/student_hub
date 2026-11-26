@@ -17,7 +17,8 @@
 
 ### `admins`
 
-The single administrator account and its security state.
+Administrator and invited-teacher accounts, including their authentication and
+account state.
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -25,11 +26,27 @@ The single administrator account and its security state.
 | `name` | VARCHAR(120) | Display name |
 | `email` | VARCHAR(190) | Unique (`uq_admins_email`) |
 | `password_hash` | VARCHAR(255) | Argon2id hash |
-| `role` | ENUM('super_admin') | Role used for destructive actions |
+| `role` | ENUM('super_admin','teacher') | Current administration routes require `super_admin` |
 | `status` | ENUM('active','disabled') | Disabled accounts cannot authenticate |
 | `must_change_password` | TINYINT(1) | Checked in `chk_admins_must_change`; forces the password page |
 | `last_login_at` | DATETIME NULL | UTC |
 | `created_at`, `updated_at` | DATETIME | UTC, maintained by MySQL |
+
+### `teacher_invitations`
+
+Short-lived invitations created by a super administrator. The raw activation
+token is shown once; only its SHA-256 hash is stored.
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | BIGINT UNSIGNED | Primary key |
+| `email` | VARCHAR(190) | Intended account email |
+| `subject`, `grade_label` | VARCHAR(120) | Invitation context |
+| `token_hash` | CHAR(64) | Unique SHA-256 token hash |
+| `expires_at` | DATETIME | UTC; invitations expire after one hour |
+| `accepted_at` | DATETIME NULL | UTC; set when the invitation is accepted |
+| `created_by` | BIGINT UNSIGNED | FK to the inviting administrator |
+| `created_at` | DATETIME | UTC |
 
 ### `categories`
 
@@ -62,6 +79,7 @@ Bilingual articles with publication state.
 | `excerpt_ar`, `excerpt_en` | VARCHAR(500) | Required summaries |
 | `body_ar`, `body_en` | MEDIUMTEXT | Required article bodies; rendered from a restricted Markdown subset |
 | `cover_key` | VARCHAR(40) | Must exist in `config/media.php` |
+| `cover_image` | VARCHAR(2048) NULL | Optional HTTPS image URL or local uploaded-image path |
 | `reading_minutes` | TINYINT UNSIGNED | `chk_posts_reading` enforces 1–60 |
 | `status` | ENUM('published','draft') | Publication state |
 | `is_featured` | TINYINT(1) | `chk_posts_featured` enforces 0/1 |
@@ -113,6 +131,7 @@ Indexes: `idx_login_email_time (email, attempted_at)` and
 
 ```text
 admins 1 ──── * activity_logs        (admin_id, ON DELETE SET NULL)
+admins 1 ──── * teacher_invitations  (created_by, ON DELETE RESTRICT)
 categories 1 ──── * posts            (category_id, ON DELETE RESTRICT)
 ```
 
@@ -123,16 +142,18 @@ for unknown emails can still be throttled.
 
 `database/seed.sql` is idempotent and never overwrites editorial changes:
 
-- One administrator (`admin@slh.local`) with `must_change_password = 1`. The
-  initial password is `Admin@2026!SLH` and must be replaced at first sign-in.
+- One initial administrator. Obtain its credentials from the project
+  maintainer through a private channel and replace the initial password before
+  using a shared or deployed environment. Do not publish the password in
+  documentation.
 - Four active categories: Programming, Mathematics, Languages and Study
   Skills.
 - Six bilingual posts: five published and one draft. The content demonstrates
   paragraphs, headings and lists in both languages.
 
 The seed uses `INSERT ... ON DUPLICATE KEY UPDATE` for the administrator and
-`INSERT IGNORE` for content, so rerunning it restores the account status
-without replacing edited articles.
+`INSERT IGNORE` for content. Rerunning it does not replace edited articles or
+reset an existing account's password.
 
 ## Setup and privileges
 
@@ -182,7 +203,9 @@ verification queries below. Never commit dumps to Git.
 ```sql
 SELECT COUNT(*) FROM information_schema.tables
  WHERE table_schema = 'student_learning_hub'
-   AND table_name IN ('admins','categories','posts','activity_logs','login_attempts');
+   AND table_name IN (
+       'admins','teacher_invitations','categories','posts','activity_logs','login_attempts'
+   );
 
 SELECT status, COUNT(*) FROM posts GROUP BY status;
 
@@ -191,5 +214,5 @@ SELECT COUNT(*) FROM posts p
  WHERE c.id IS NULL;
 ```
 
-Expected: five tables, five published and one draft post, and zero orphaned
+Expected: six tables, five published and one draft post, and zero orphaned
 posts.

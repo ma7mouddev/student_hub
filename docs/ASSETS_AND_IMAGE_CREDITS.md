@@ -24,7 +24,7 @@ The local files were downloaded on 2026-11-26 and resized for page weight. The
 originals were verified against the source pages and direct URLs above on the
 same date. `hero.jpg` is the home-page hero; `coding.jpg`, `books.jpg` and
 `library.jpg` are selectable article covers. The cover allowlist in
-`config/media.php` prevents arbitrary file names from reaching a page.
+`config/media.php` defines the curated local cover choices.
 
 Use the Pexels direct URL only to re-download an original. Do not replace the
 local files with hotlinks: the application must continue to work without an
@@ -63,6 +63,19 @@ The MIT licence text is at
 https://getbootstrap.com/. Bootstrap is used for the responsive grid,
 navigation toggle, form base styles and accessible component behaviour; the
 project's own design system lives in `public/assets/css/app.css`.
+
+## Article cover images
+
+In addition to the curated local images above, an administrator can use an
+HTTPS image URL or upload a JPEG, PNG or WebP cover. Uploaded files are stored
+under `public/uploads/covers/` with a generated filename; they are content
+uploads, not assets distributed with the source repository.
+
+Before using an uploaded or remote image, confirm that its licence permits the
+intended use and record any required attribution with the article. Avoid
+publishing identifiable people or private information without appropriate
+permission. Remote image hosts may receive requests from readers who view the
+article.
 
 ## Project-owned assets
 

@@ -18,6 +18,9 @@ return [
         'idle_timeout' => 1800,
         'absolute_timeout' => 28800,
         'cookie_path' => '/',
+        // Kept outside the public web root so Apache does not depend on XAMPP's
+        // shared temporary directory permissions.
+        'save_path' => 'storage/sessions',
     ],
     'admin' => [
         'posts_per_page' => 10,

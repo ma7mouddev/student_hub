@@ -10,20 +10,12 @@
 /storage/cache/*
 !/storage/cache/.gitkeep
 
-# Planning archives and third-party skill libraries (kept local only)
-/Student_Learning_Hub_DeepSeek_Handoff/
-/Skills/
-/OpenCode_48_Hour_Student_Learning_Hub_Execution_Prompt.md
-/OpenCode_DeepSeek_Flash_Academy_Locked_Student_Learning_Hub_Prompt.md
+# Uploaded media is runtime content, not source code. Keep the directory so
+# fresh clones support uploads without publishing user-provided files.
+/public/uploads/covers/*
+!/public/uploads/covers/.gitkeep
 
-# Local agent state
-/.memory/
-/.opencode/
 
-# Environment files, archives and logs
-.env
-*.log
-*.zip
 
 # Editor and operating-system files
 .vscode/

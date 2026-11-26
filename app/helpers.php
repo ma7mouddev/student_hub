@@ -153,6 +153,7 @@ function icon(string $name, string $class = ''): string
         'home' => '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/>',
         'chevron' => '<path d="m8 10 4 4 4-4"/>',
         'external' => '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        'users' => '<path d="M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20"/><circle cx="10" cy="7" r="3"/><path d="M16 4.5a3 3 0 0 1 0 5.8M20 20v-1.5a4.5 4.5 0 0 0-3-4.25"/>',
     ];
     $path = $paths[$name] ?? '';
 
@@ -212,6 +213,20 @@ function cover_alt(string $key): string
     $meta = cover_meta($key);
 
     return t((string) ($meta['alt'] ?? 'media.cover.books_alt'));
+}
+
+/** @param array<string, mixed> $post */
+function post_cover_url(array $post): string
+{
+    $image = trim((string) ($post['cover_image'] ?? ''));
+    if (str_starts_with($image, 'uploads/')) {
+        return asset($image);
+    }
+    if ($image !== '' && filter_var($image, FILTER_VALIDATE_URL) && parse_url($image, PHP_URL_SCHEME) === 'https') {
+        return $image;
+    }
+
+    return cover_url((string) ($post['cover_key'] ?? ''));
 }
 
 function format_date(string $utc): string

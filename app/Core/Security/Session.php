@@ -16,6 +16,21 @@ final class Session
         $secure = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== '' && $_SERVER['HTTPS'] !== 'off';
         $idle = (int) ($config['idle_timeout'] ?? 1800);
         $absolute = (int) ($config['absolute_timeout'] ?? 28800);
+        $savePath = (string) ($config['save_path'] ?? '');
+
+        if ($savePath !== '') {
+            $basePath = defined('APP_ROOT') ? APP_ROOT . DIRECTORY_SEPARATOR : '';
+            $resolvedPath = $basePath . ltrim($savePath, '/\\');
+
+            if (!is_dir($resolvedPath) && !@mkdir($resolvedPath, 0775, true) && !is_dir($resolvedPath)) {
+                throw new \RuntimeException('The session storage directory could not be created.');
+            }
+            if (!is_writable($resolvedPath)) {
+                throw new \RuntimeException('The session storage directory is not writable.');
+            }
+
+            session_save_path($resolvedPath);
+        }
 
         session_name((string) ($config['name'] ?? 'slh_session'));
         session_set_cookie_params([
@@ -31,8 +46,6 @@ final class Session
         ini_set('session.use_only_cookies', '1');
         ini_set('session.cookie_httponly', '1');
         ini_set('session.cookie_samesite', 'Lax');
-        ini_set('session.sid_length', '48');
-        ini_set('session.sid_bits_per_character', '6');
         ini_set('session.gc_maxlifetime', (string) max($idle, $absolute));
 
         session_start();

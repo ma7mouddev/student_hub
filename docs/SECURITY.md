@@ -17,14 +17,19 @@ document should be read as a claim that all 106 items pass. Items marked
 | Login throttling | Five failed attempts per email and per hashed IP in 15 minutes, then a 15-minute lockout |
 | Account status | Only `status = 'active'` administrators can authenticate or keep a session |
 | Session fixation | `session_regenerate_id(true)` after sign-in, password change and session expiry |
-| Initial password | `must_change_password` forces every admin page except the password page |
+| Password-change gate | When `must_change_password` is enabled, admin pages redirect to the password page |
 | Password strength | At least 12 characters, including a letter and a number; maximum 200 |
 | Sign-out | POST + CSRF only; session data and cookie are destroyed |
-| Roles | Destructive category/post deletion requires `super_admin`, checked server-side |
+| Roles | Current administration routes require `super_admin`, checked server-side |
 
-The application has one administrator and no registration, password-reset email
-flow or MFA. Account recovery is an administrative database operation and is
-not exposed in the interface.
+Super administrators can issue teacher invitations. Activation links contain
+random tokens whose hashes are stored in the database, and expire after one
+hour. Teacher-specific administration permissions are not implemented;
+invited teacher accounts do not gain access to the current super-admin routes.
+
+There is no public registration, password-reset email flow or MFA. Account
+recovery is an administrative database operation and is not exposed in the
+interface.
 
 ## Sessions and cookies
 
@@ -68,13 +73,14 @@ not exposed in the interface.
 
   ```text
   default-src 'self'; base-uri 'self'; form-action 'self';
-  frame-ancestors 'none'; object-src 'none'; img-src 'self' data:;
+  frame-ancestors 'none'; object-src 'none'; img-src 'self' data: https:;
   font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'
   ```
 
-  `'unsafe-inline'` remains for Bootstrap-style inline attributes; there are no
-  inline event handlers or third-party scripts. Tightening this further is a
-  documented follow-up, not a claim of completion.
+  `'unsafe-inline'` remains for inline styles; there are no inline event
+  handlers or third-party scripts. HTTPS images are permitted for optional
+  remote article covers. Tightening the policy further is a follow-up, not a
+  claim of completion.
 
 ## Authorization and IDOR
 
@@ -136,7 +142,11 @@ Sent by `SecurityHeaders::send()`:
 - The MySQL application account has only `SELECT, INSERT, UPDATE, DELETE` on
   the application schema.
 - No API keys, payment keys or external service credentials are used.
-- Uploads are not supported, removing the file-upload attack surface.
+- Article cover uploads accept JPEG, PNG and WebP based on server-detected
+  MIME type, are capped at 4 MB and are stored under a random server-generated
+  name in `public/uploads/covers/`.
+- External covers must use an HTTPS URL. The Content Security Policy permits
+  HTTPS images for this feature; remote hosts can still observe image requests.
 - `storage/`, `config/`, `database/` and `app/` are outside the public web root
   and contain deny rules for Apache.
 
@@ -154,19 +164,20 @@ Sent by `SecurityHeaders::send()`:
 
 | Check | Result |
 | --- | --- |
-| PHP syntax across 74 files | Passed on 2026-11-26 |
+| PHP syntax across 83 files | Passed on 2026-11-26 |
 | Safe rendering of 16 views in Arabic and English | Passed on 2026-11-26 |
-| Argon2id available in PHP 8.5.12 | Confirmed |
-| Seed password verifies against its Argon2id hash | Confirmed |
-| Database integration, login throttling and CSRF against MySQL | Pending: database credentials unavailable |
-| Browser keyboard, RTL/LTR and responsive checks | Pending: needs a running database-backed instance |
+| Static translations, icons and asset references | Passed on 2026-11-26 |
+| Database integration, login throttling and CSRF against MySQL | Not run in the latest verification |
+| Browser keyboard, RTL/LTR and responsive checks | Not run in the latest verification |
 | Automated security scanner | Not run |
 
 ## Known gaps and follow-ups
 
 - No MFA and no self-service account recovery.
-- Single administrator; no separation-of-duties beyond the role check.
-- CSP still allows inline styles.
+- Teacher-specific access controls and administration screens are not
+  implemented; current administration routes are restricted to
+  `super_admin`.
+- CSP still allows inline styles and HTTPS-hosted images.
 - No web-server-level rate limiting or WAF configuration was changed.
 - HTTPS/HSTS behaviour is implemented but cannot be verified on the local HTTP
   development URL.

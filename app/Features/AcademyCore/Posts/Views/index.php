@@ -86,7 +86,7 @@ $hasFilters = $query !== '' || is_array($category);
                 <?php foreach ($posts as $post): ?>
                     <article class="post-card">
                         <a class="post-card-media" href="<?= e(url('post.php?id=' . (int) $post['id'])) ?>" tabindex="-1" aria-hidden="true">
-                            <img src="<?= e(cover_url((string) $post['cover_key'])) ?>" alt=""
+                            <img src="<?= e(post_cover_url($post)) ?>" alt=""
                                  width="800" height="600" loading="lazy" decoding="async">
                         </a>
                         <div class="post-card-body">
