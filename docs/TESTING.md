@@ -40,8 +40,7 @@ and are absent.
 Command, run from the project root:
 
 ```powershell
-$files = Get-ChildItem -Recurse -File -Filter *.php |
-    Where-Object { $_.FullName -notmatch 'Student_Learning_Hub_DeepSeek_Handoff' }
+$files = Get-ChildItem -Recurse -File -Filter *.php
 $fail = 0
 foreach ($f in $files) {
     $out = & php -l $f.FullName 2>&1
@@ -53,13 +52,13 @@ Write-Output ("PHP files checked: {0}; failures: {1}" -f $files.Count, $fail)
 Result:
 
 ```text
-PHP files checked: 74; failures: 0
+PHP files checked: 75; failures: 0
 ```
 
-This includes the new category edit controller, shared category form and all
-application, config, database, public, storage and tools PHP files. The
-archived handoff folder is excluded because it is not part of the delivered
-application.
+This includes the new category edit controller, shared category form, the
+static consistency tool and all application, config, database, public,
+storage and tools PHP files. The former planning archive was removed from the
+workspace after the application files were copied.
 
 ## 2. Database-free view smoke test
 

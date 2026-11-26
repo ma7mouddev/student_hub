@@ -37,8 +37,10 @@ C:\xampp\htdocs\Student_Learning_Hub\
 └─ .gitignore
 ```
 
-The archived `Student_Learning_Hub_DeepSeek_Handoff` folder and the `Skills`
-archive are planning-only and must not be deployed or committed.
+The `Skills` archive is planning-only and must not be deployed or committed.
+The former handoff archive was removed from the workspace; its application
+files were copied into the structure above and its planning documents were
+never part of the deliverable.
 
 ## 2. Start the services
 
