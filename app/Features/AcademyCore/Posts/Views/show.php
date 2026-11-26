@@ -71,7 +71,7 @@ declare(strict_types=1);
                     <article class="post-card post-card--compact">
                         <a class="post-card-media" href="<?= e(url('post.php?id=' . (int) $item['id'])) ?>" tabindex="-1" aria-hidden="true">
                             <img src="<?= e(cover_url((string) $item['cover_key'])) ?>" alt=""
-                                 width="800" height="600" loading="lazy">
+                                 width="800" height="600" loading="lazy" decoding="async">
                         </a>
                         <div class="post-card-body">
                             <div class="post-kicker">

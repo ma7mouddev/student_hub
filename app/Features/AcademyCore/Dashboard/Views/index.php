@@ -61,7 +61,7 @@ declare(strict_types=1);
                 <?php foreach ($recentPosts as $post): ?>
                     <li>
                         <a class="recent-post" href="<?= e(url('admin/post-edit.php?id=' . (int) $post['id'])) ?>">
-                            <img src="<?= e(cover_url((string) $post['cover_key'])) ?>" alt="" width="96" height="72" loading="lazy">
+                            <img src="<?= e(cover_url((string) $post['cover_key'])) ?>" alt="" width="96" height="72" loading="lazy" decoding="async">
                             <span class="recent-post-text">
                                 <strong><?= e(localized($post, 'title')) ?></strong>
                                 <small><?= e(localized($post, 'category_name')) ?> · <?= e(format_date((string) $post['created_at'])) ?></small>

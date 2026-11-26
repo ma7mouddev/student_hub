@@ -18,7 +18,7 @@ declare(strict_types=1);
     <p><?= e(t('admin.delete_post_warning')) ?></p>
 
     <div class="delete-summary">
-        <img src="<?= e(cover_url((string) $post['cover_key'])) ?>" alt="" width="120" height="90">
+        <img src="<?= e(cover_url((string) $post['cover_key'])) ?>" alt="" width="120" height="90" decoding="async">
         <div>
             <strong><?= e(localized($post, 'title')) ?></strong>
             <span><?= e(localized($post, 'category_name')) ?> · <?= e((string) $post['slug']) ?></span>

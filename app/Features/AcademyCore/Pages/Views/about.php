@@ -11,7 +11,7 @@ declare(strict_types=1);
         </div>
         <figure class="about-figure">
             <img src="<?= e(asset('img/library.jpg')) ?>" alt="<?= e(t('media.cover.graduation_alt')) ?>"
-                 width="800" height="533" loading="lazy">
+                 width="800" height="533" loading="lazy" decoding="async">
             <figcaption><?= e(t('about.figure_caption')) ?></figcaption>
         </figure>
     </div>

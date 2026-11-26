@@ -219,7 +219,7 @@ $hasCategories = $categories !== [];
                         <label class="cover-option">
                             <input type="radio" name="cover_key" value="<?= e((string) $key) ?>"
                                 <?= $selectedCover === (string) $key ? 'checked' : '' ?>>
-                            <img src="<?= e(asset((string) $cover['file'])) ?>" alt="" width="240" height="160" loading="lazy">
+                            <img src="<?= e(asset((string) $cover['file'])) ?>" alt="" width="240" height="160" loading="lazy" decoding="async">
                             <span><?= e(t((string) $cover['label'])) ?></span>
                         </label>
                     <?php endforeach; ?>

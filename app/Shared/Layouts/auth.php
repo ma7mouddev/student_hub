@@ -28,7 +28,7 @@ $messages = flash_messages();
 <body class="auth-page">
 <main id="main-content" class="auth-shell" tabindex="-1">
     <aside class="auth-visual" aria-hidden="true">
-        <img src="<?= e(asset('img/hero.jpg')) ?>" alt="">
+        <img src="<?= e(asset('img/hero.jpg')) ?>" alt="" width="1200" height="801" fetchpriority="high">
         <div class="auth-visual-overlay"></div>
         <div class="auth-visual-content">
             <span class="eyebrow eyebrow-light"><?= e(t('app.est')) ?></span>
@@ -67,7 +67,6 @@ $messages = flash_messages();
         </div>
     </section>
 </main>
-<script src="<?= e(asset('vendor/bootstrap/5.3.9/js/bootstrap.bundle.min.js')) ?>" defer></script>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </body>
 </html>

@@ -112,7 +112,6 @@ $navItems = [
     </div>
 </div>
 
-<script src="<?= e(asset('vendor/bootstrap/5.3.9/js/bootstrap.bundle.min.js')) ?>" defer></script>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </body>
 </html>

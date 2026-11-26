@@ -43,7 +43,7 @@ declare(strict_types=1);
         <figure class="hero-figure">
             <div class="hero-image-frame">
                 <img src="<?= e(asset('img/hero.jpg')) ?>" alt="<?= e(cover_alt('study')) ?>"
-                     width="1200" height="800" fetchpriority="high">
+                     width="1200" height="801" fetchpriority="high">
                 <span class="hero-stamp" aria-hidden="true"><?= e(date('Y')) ?></span>
             </div>
             <figcaption>
@@ -98,7 +98,7 @@ declare(strict_types=1);
             <div class="featured-grid">
                 <a class="featured-media" href="<?= e(url('post.php?id=' . (int) $featured['id'])) ?>" tabindex="-1" aria-hidden="true">
                     <img src="<?= e(cover_url((string) $featured['cover_key'])) ?>"
-                         alt="" width="800" height="600" loading="lazy">
+                         alt="" width="800" height="600" loading="lazy" decoding="async">
                     <span class="featured-ribbon"><?= e(t('home.featured')) ?></span>
                 </a>
 
@@ -146,7 +146,7 @@ declare(strict_types=1);
                     <article class="post-card">
                         <a class="post-card-media" href="<?= e(url('post.php?id=' . (int) $post['id'])) ?>" tabindex="-1" aria-hidden="true">
                             <img src="<?= e(cover_url((string) $post['cover_key'])) ?>" alt=""
-                                 width="800" height="600" loading="lazy">
+                                 width="800" height="600" loading="lazy" decoding="async">
                         </a>
                         <div class="post-card-body">
                             <div class="post-kicker">

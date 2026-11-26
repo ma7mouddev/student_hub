@@ -25,6 +25,9 @@ $messages = flash_messages();
     <meta name="description" content="<?= e($metaDescription) ?>">
     <meta name="theme-color" content="#193A43">
     <title><?= e($documentTitle) ?></title>
+    <?php if (is_home()): ?>
+        <link rel="preload" as="image" href="<?= e(asset('img/hero.jpg')) ?>" fetchpriority="high">
+    <?php endif; ?>
     <link rel="stylesheet" href="<?= e(asset($bootstrap)) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 </head>
