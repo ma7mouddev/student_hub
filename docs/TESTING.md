@@ -6,6 +6,7 @@
 | --- | --- |
 | PHP syntax | Passed: 74 files, 0 failures |
 | Database-free view rendering | Passed: 16 views × 2 locales = 32 renders |
+| Static consistency check | Passed: 68 files, 0 missing keys/assets/icons |
 | Runtime prerequisites | Passed: PHP 8.5.12, `pdo_mysql`, Argon2id |
 | Seed password hash | Passed: `password_verify()` returns true |
 | HTTP asset delivery | Passed: CSS and hero image return 200 |
@@ -113,7 +114,34 @@ Locale: en
 All view smoke tests passed.
 ```
 
-## 3. Runtime prerequisites
+## 3. Static consistency check
+
+Command:
+
+```powershell
+php tools/check_static.php
+```
+
+The check verifies that every `t('…')` key exists in both locales, every
+`icon('…')` name exists in the icon helper, every literal `asset('…')` path
+exists on disk, and every scanned PHP file declares `strict_types=1`.
+
+Result:
+
+```text
+AR missing translation keys: 0
+EN missing translation keys: 0
+Unknown icon names: 0
+Missing literal assets: 0
+PHP files without strict_types: 0
+PHP files scanned: 68
+Static consistency check passed.
+```
+
+This check is database-free and should be run after any view, locale, icon or
+asset change.
+
+## 4. Runtime prerequisites
 
 Command:
 
@@ -131,7 +159,7 @@ pdo_mysql yes
 argon2id yes
 ```
 
-## 4. Seed password hash
+## 5. Seed password hash
 
 The seed hash for the initial password was checked with PHP's
 `password_verify()` against `Admin@2026!SLH`. Result: `true`. The hash is
@@ -139,7 +167,7 @@ Argon2id (`$argon2id$...`). The account is seeded with
 `must_change_password = 1`, and the application now enforces that flag on every
 admin page.
 
-## 5. HTTP checks without a configured database
+## 6. HTTP checks without a configured database
 
 Commands:
 
@@ -171,11 +199,15 @@ Content-Security-Policy: default-src 'self'; base-uri 'self';
 Set-Cookie: slh_session=...; path=/; HttpOnly; SameSite=Lax
 ```
 
+Static assets now also return `Cache-Control: public, max-age=604800, immutable`.
+Compression is configured conditionally through `mod_deflate` and is not
+claimed as verified because the module was not confirmed active.
+
 `X-Powered-By` is now removed by the application. The 503 is the intended
 setup response because `config/local.php` is absent and no application database
 account exists yet.
 
-## 6. Database integration: blocked
+## 7. Database integration: blocked
 
 Command:
 
@@ -207,7 +239,7 @@ Consequences:
 The blocker is credentials, not application code. Do not guess or reset the
 MySQL root password without authorization.
 
-## 7. Tests to run once the database is available
+## 8. Tests to run once the database is available
 
 ### Setup and import
 
