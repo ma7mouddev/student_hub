@@ -16,12 +16,6 @@
 /config/local.php
 /config/local.php.backup-*
 
-# Local-only agent state, skill archives and planning prompts are not product
-# source and must never be committed.
-/Skills/
-/.memory/
-/.opencode/
-/OpenCode_*.md
 
 # Editor and operating-system files
 .vscode/
