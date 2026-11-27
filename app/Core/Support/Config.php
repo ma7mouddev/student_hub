@@ -11,27 +11,12 @@ final class Config
 
     public static function load(string $root): void
     {
-        $items = [
+        self::$items = [
             'app' => require $root . '/config/app.php',
             'database' => require $root . '/config/database.php',
             'security' => require $root . '/config/security.php',
             'media' => require $root . '/config/media.php',
         ];
-
-        $localPath = $root . '/config/local.php';
-        if (is_file($localPath)) {
-            $local = require $localPath;
-            if (is_array($local)) {
-                $items = array_replace_recursive($items, $local);
-            }
-        }
-
-        self::$items = $items;
-    }
-
-    public static function hasLocalConfig(string $root): bool
-    {
-        return is_file($root . '/config/local.php');
     }
 
     public static function get(string $key, mixed $default = null): mixed

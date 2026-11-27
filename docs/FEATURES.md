@@ -189,5 +189,6 @@ interface is never treated as permission.
 - Article bodies support paragraphs, `##` subheadings and `-` lists only.
 - A post can be given a future `published_at` in the database, but the admin
   form always publishes immediately; there is no scheduling interface.
-- Database-backed workflows still require environment-specific verification;
-  current evidence is listed in [TESTING.md](TESTING.md).
+- Database-backed workflows passed 49 HTTP checks against an isolated MariaDB
+  10.11 instance; the owner's real XAMPP instance still needs verification with
+  its actual credentials. Evidence is listed in [TESTING.md](TESTING.md).

@@ -1,7 +1,3 @@
-# Local configuration and secrets
-/config/local.php
-/config/local.php.backup-*
-
 # Runtime data
 /storage/logs/*
 !/storage/logs/.gitkeep
@@ -11,11 +7,21 @@
 !/storage/cache/.gitkeep
 
 # Uploaded media is runtime content, not source code. Keep the directory so
-# fresh clones support uploads without publishing user-provided files.
+# fresh copies support uploads without publishing user-provided files.
 /public/uploads/covers/*
 !/public/uploads/covers/.gitkeep
 
+# Optional local overrides are not part of the normal XAMPP setup, but keep
+# them ignored in case a developer creates one by hand.
+/config/local.php
+/config/local.php.backup-*
 
+# Local-only agent state, skill archives and planning prompts are not product
+# source and must never be committed.
+/Skills/
+/.memory/
+/.opencode/
+/OpenCode_*.md
 
 # Editor and operating-system files
 .vscode/

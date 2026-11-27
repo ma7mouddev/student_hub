@@ -16,25 +16,48 @@ final class Url
             return self::$base;
         }
 
+        /*
+         * The most reliable way to find the project URL under XAMPP is to
+         * compare the real application folder with Apache's DocumentRoot.
+         * Example:
+         *   APP_ROOT      = C:\xampp\htdocs\Student_Learning_Hub
+         *   DOCUMENT_ROOT = C:\xampp\htdocs
+         *   base          = /Student_Learning_Hub
+         *
+         * This also works when Apache rewrites /posts.php to /public/posts.php,
+         * so links never expose the internal /public folder.
+         */
         $base = '';
-        $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
-        $scriptFile = (string) ($_SERVER['SCRIPT_FILENAME'] ?? '');
+        $documentRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        $appRoot = defined('APP_ROOT') ? realpath(APP_ROOT) : false;
 
-        if ($scriptFile !== '' && defined('PUBLIC_ROOT')) {
-            $publicRoot = realpath(PUBLIC_ROOT);
-            $realScript = realpath($scriptFile);
-            if ($publicRoot !== false && $realScript !== false && str_starts_with($realScript, $publicRoot)) {
-                $relative = str_replace('\\', '/', substr($realScript, strlen($publicRoot)));
-                if ($relative !== '' && str_ends_with($scriptName, $relative)) {
-                    $base = substr($scriptName, 0, strlen($scriptName) - strlen($relative));
-                }
-            }
+        if ($documentRoot !== false && $appRoot !== false
+            && str_starts_with(strtolower($appRoot), strtolower($documentRoot))
+        ) {
+            $base = str_replace('\\', '/', substr($appRoot, strlen($documentRoot)));
         }
 
-        if ($base === '' && $scriptName !== '') {
-            $directory = str_replace('\\', '/', dirname($scriptName));
-            if ($directory !== '/' && $directory !== '.' && !str_ends_with($directory, '/public')) {
-                $base = $directory;
+        // Fallback for CLI tests or non-standard server setups.
+        if ($base === '') {
+            $scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+            $scriptFile = (string) ($_SERVER['SCRIPT_FILENAME'] ?? '');
+
+            if ($scriptFile !== '' && defined('PUBLIC_ROOT')) {
+                $publicRoot = realpath(PUBLIC_ROOT);
+                $realScript = realpath($scriptFile);
+                if ($publicRoot !== false && $realScript !== false && str_starts_with($realScript, $publicRoot)) {
+                    $relative = str_replace('\\', '/', substr($realScript, strlen($publicRoot)));
+                    if ($relative !== '' && str_ends_with($scriptName, $relative)) {
+                        $base = substr($scriptName, 0, strlen($scriptName) - strlen($relative));
+                    }
+                }
+            }
+
+            if ($base === '' && $scriptName !== '') {
+                $directory = str_replace('\\', '/', dirname($scriptName));
+                if ($directory !== '/' && $directory !== '.' && !str_ends_with($directory, '/public')) {
+                    $base = $directory;
+                }
             }
         }
 
@@ -66,10 +89,18 @@ final class Url
 
     public static function isHome(): bool
     {
-        $path = (string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
-        $trimmed = rtrim($path, '/');
+        $path = rtrim((string) (parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/'), '/');
+        $base = self::base();
 
-        return $trimmed === '' || str_ends_with($trimmed, '/index.php') || basename($trimmed) === 'public';
+        $homePaths = ['', '/index.php', '/public', '/public/index.php'];
+        if ($base !== '') {
+            $homePaths[] = $base;
+            $homePaths[] = $base . '/index.php';
+            $homePaths[] = $base . '/public';
+            $homePaths[] = $base . '/public/index.php';
+        }
+
+        return in_array($path, $homePaths, true);
     }
 
     public static function is(string ...$suffixes): bool

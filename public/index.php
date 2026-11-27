@@ -14,7 +14,7 @@ $posts = new PostRepository($pdo);
 $categoriesRepository = new CategoryRepository($pdo);
 
 $featured = $posts->featured();
-$latest = $posts->latest(6);
+$latest = $posts->latest(4);
 
 if (is_array($featured)) {
     $latest = array_values(array_filter(

@@ -1,0 +1,28 @@
+# ============================================================
+# Student Learning Hub - Apache rules for XAMPP
+# Place this project in C:\xampp\htdocs\Student_Learning_Hub
+# and open http://localhost/Student_Learning_Hub/
+# ============================================================
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve private application folders directly.
+    RewriteRule ^(?:app|config|database|storage|tools|docs|Skills|\.git|\.memory|\.opencode)(?:/|$) - [F,L]
+
+    # Let real files and folders (public assets, public pages) load normally.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Send clean project URLs such as /posts.php to public/posts.php.
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
+
+# Block hidden files, SQL dumps, logs and local setup files.
+<FilesMatch "(^\.|\.(bak|config|dist|ini|log|md|ps1|sql|swp)$|~$)">
+    Require all denied
+</FilesMatch>

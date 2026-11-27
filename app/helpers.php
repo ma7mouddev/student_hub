@@ -174,7 +174,9 @@ function verify_csrf(): void
     }
 
     if (!Csrf::validate($_POST['_csrf'] ?? null)) {
-        abort(419, t('errors.csrf'));
+        // 422 is used instead of the non-standard 419 because Apache maps
+        // unknown status codes to 500, which would hide the real cause.
+        abort(422, t('errors.csrf'));
     }
 }
 
@@ -306,7 +308,7 @@ function abort(int $status, ?string $message = null): never
         403 => t('errors.forbidden'),
         404 => t('errors.not_found'),
         405 => t('errors.method'),
-        419 => t('errors.csrf'),
+        422 => t('errors.csrf'),
     ];
 
     http_response_code($status);

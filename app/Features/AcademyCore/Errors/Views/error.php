@@ -11,7 +11,7 @@ $titles = [
     403 => t('errors.403_title'),
     404 => t('errors.404_title'),
     405 => t('errors.405_title'),
-    419 => t('errors.419_title'),
+    422 => t('errors.422_title'),
     500 => t('errors.500_title'),
 ];
 $title = $titles[$status] ?? t('errors.500_title');

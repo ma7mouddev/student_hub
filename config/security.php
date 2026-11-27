@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     // A private random value used to hash login IP addresses before storage.
-    'ip_pepper' => '',
+    'ip_pepper' => '87e36bf759e9d5160d4dab7ddfe2af022142159e77022bd55dea2d341ce34399',
     'login_max_attempts' => 5,
     'login_window_minutes' => 15,
     'login_lockout_minutes' => 15,

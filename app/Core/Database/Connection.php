@@ -27,8 +27,8 @@ final class Connection
         $password = (string) ($database['password'] ?? '');
         $charset = (string) ($database['charset'] ?? 'utf8mb4');
 
-        if ($name === '' || $user === '' || $password === '') {
-            throw new SetupException('Database credentials are not configured.');
+        if ($name === '' || $user === '') {
+            throw new SetupException('Database settings are incomplete. Check config/database.php.');
         }
 
         $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $host, $port, $name, $charset);
@@ -42,8 +42,14 @@ final class Connection
             ]);
             self::$pdo->exec("SET time_zone = '+00:00'");
         } catch (PDOException $exception) {
+            // The full technical message goes to storage/logs only. The visitor
+            // sees the friendly setup page instead of connection details.
             error_log('Database connection failed: ' . $exception->getMessage());
-            throw new SetupException('The database connection could not be established.', 0, $exception);
+            throw new SetupException(
+                'Could not connect to the database. Start MySQL in XAMPP and import the SQL files in database/.',
+                0,
+                $exception
+            );
         }
 
         return self::$pdo;

@@ -1,29 +1,33 @@
--- Student Learning Hub — bilingual seed content
--- Import after database/schema.sql:
--- mysql --host=127.0.0.1 --port=3305 --user=root -p < database/seed.sql
+-- ============================================================
+-- Student Learning Hub
+-- 03 - Default categories, demonstration articles and the
+--      initial administrator account.
+-- Import this file THIRD in phpMyAdmin.
+-- Target: MariaDB 10.11 (the database bundled with XAMPP)
 --
--- The demo administrator password is documented in README.md and MUST be
--- changed after first sign-in. Rows use INSERT IGNORE so rerunning the seed
--- never overwrites editorial changes made in the dashboard.
+-- The initial administrator password is written in README.md.
+-- The account is forced to change it at the first sign-in.
+-- Rerunning this file does not reset an existing password.
+-- ============================================================
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
-USE student_learning_hub;
+USE `student_learning_hub`;
 
-INSERT INTO admins (name, email, password_hash, role, status, must_change_password)
+INSERT INTO `admins` (`name`, `email`, `password_hash`, `role`, `status`, `must_change_password`)
 VALUES (
     'SLH Administrator',
     'admin@studenthub.com',
     '$argon2id$v=19$m=65536,t=4,p=1$Z3dORE44clNYV09sRU9Kag$6tks5fNasd6tupQVEZ74N7+PDXmv8uR8ZQhy/K04PBQ',
     'super_admin',
     'active',
-    0
+    1
 )
 ON DUPLICATE KEY UPDATE
-    name = VALUES(name),
-    role = VALUES(role),
-    status = 'active';
+    `name` = VALUES(`name`),
+    `role` = VALUES(`role`),
+    `status` = 'active';
 
 INSERT INTO categories (name_ar, name_en, slug, description_ar, description_en, accent, status, sort_order)
 VALUES

@@ -8,7 +8,7 @@ use PDO;
 
 final class CategoryRepository
 {
-    private const COLUMNS = 'id, name_ar, name_en, slug, description_ar, description_en, accent, status, sort_order, created_at, updated_at';
+    private const COLUMNS = 'id, name_ar, name_en, slug, description_ar, description_en, accent, status, sort_order';
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -19,7 +19,7 @@ final class CategoryRepository
     {
         $statement = $this->pdo->query(
             'SELECT c.id, c.name_ar, c.name_en, c.slug, c.description_ar, c.description_en,
-                c.accent, c.status, c.sort_order, c.created_at, c.updated_at,
+                c.accent, c.status, c.sort_order,
                 (SELECT COUNT(*) FROM posts p
                  WHERE p.category_id = c.id AND p.status = \'published\'
                    AND p.published_at IS NOT NULL AND p.published_at <= UTC_TIMESTAMP()) AS post_count
@@ -36,7 +36,7 @@ final class CategoryRepository
     {
         $statement = $this->pdo->query(
             'SELECT c.id, c.name_ar, c.name_en, c.slug, c.description_ar, c.description_en,
-                c.accent, c.status, c.sort_order, c.created_at, c.updated_at,
+                c.accent, c.status, c.sort_order,
                 (SELECT COUNT(*) FROM posts p WHERE p.category_id = c.id) AS post_count
              FROM categories c
              ORDER BY c.sort_order ASC, c.id ASC'

@@ -46,7 +46,7 @@ interface.
 
 - A 32-byte random token is stored in the session and rendered by
   `csrf_field()`.
-- `verify_csrf()` uses `hash_equals()` and aborts with a 419 page when the token
+- `verify_csrf()` uses `hash_equals()` and aborts with a 422 page when the token
   is missing or wrong.
 - Tokens rotate after sign-in, password change and session invalidation.
 - Every POST route verifies the token; deletion uses a GET confirmation screen
@@ -134,13 +134,16 @@ Sent by `SecurityHeaders::send()`:
 
 ## Secrets and deployment
 
-- `config/local.php` is ignored by Git and never placed in `public/`.
-- `config/local.example.php` contains placeholders only.
-- `tools/setup_database.ps1` reads the MySQL administrator password
-  interactively, passes it through a temporary environment variable, and
-  writes a random application password and IP pepper.
-- The MySQL application account has only `SELECT, INSERT, UPDATE, DELETE` on
-  the application schema.
+- `config/database.php` is the single database configuration file and is not
+  web-accessible because `config/` is denied by Apache.
+- The local XAMPP default (`root` with an empty password) is for development
+  only. Production must use a dedicated database user with a strong password
+  and only `SELECT, INSERT, UPDATE, DELETE` permissions.
+- The initial administrator password is written in `README.md` for local setup
+  and must be changed at first sign-in; the account is seeded with
+  `must_change_password = 1`.
+- The former least-privilege `slh_app` account is not used by this XAMPP
+  setup; production should create a dedicated account with limited rights.
 - No API keys, payment keys or external service credentials are used.
 - Article cover uploads accept JPEG, PNG and WebP based on server-detected
   MIME type, are capped at 4 MB and are stored under a random server-generated
@@ -164,10 +167,11 @@ Sent by `SecurityHeaders::send()`:
 
 | Check | Result |
 | --- | --- |
-| PHP syntax across 83 files | Passed on 2026-11-26 |
-| Safe rendering of 16 views in Arabic and English | Passed on 2026-11-26 |
-| Static translations, icons and asset references | Passed on 2026-11-26 |
-| Database integration, login throttling and CSRF against MySQL | Not run in the latest verification |
+| PHP syntax across 81 files | Passed on 2026-11-27 |
+| Safe rendering of 16 views in Arabic and English | Passed on 2026-11-27 |
+| Static translations, icons and asset references | Passed on 2026-11-27 |
+| SQL import, login, CSRF and CRUD against isolated MariaDB 10.11 | Passed on 2026-11-27 (49 HTTP checks) |
+| Five-attempt login throttle threshold | Not exercised |
 | Browser keyboard, RTL/LTR and responsive checks | Not run in the latest verification |
 | Automated security scanner | Not run |
 
@@ -181,8 +185,7 @@ Sent by `SecurityHeaders::send()`:
 - No web-server-level rate limiting or WAF configuration was changed.
 - HTTPS/HSTS behaviour is implemented but cannot be verified on the local HTTP
   development URL.
-- phpMyAdmin in the current XAMPP installation points at MariaDB on port 3306,
-  not the MySQL Community Server on port 3305. Changing it requires an approved
-  configuration backup; see [SETUP.md](SETUP.md).
+- phpMyAdmin and the application both use the XAMPP MariaDB instance on port
+  3306 by default; see [SETUP.md](SETUP.md).
 - The 106-item matrix needs a line-by-line review once the database and browser
   environment are available.
